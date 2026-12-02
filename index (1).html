@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#02070f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>The Smart Trader – Market Session Radar</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600&family=Noto+Naskh+Arabic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#02070f;--bgmid:#06304a;--panel:#06121f;--line:#0e3a52;--cyan:#27e3ff;--amber:#ffb23e;--green:#3dff8a;--violet:#b388ff;--text:#cfeaf5;--mute:#7ea3b5;--hi:#ffffff;--ac:39,227,255;--pa:10,50,75;--pb:6,18,31;--gc:61,255,138;--hb:10,60,40;--am:255,178,62;--deep:#031019;--track:#0b2a3d;--tick:#0e5a7a;--ink:#00140a;--hott:#eafff3;--offc:#ff6b6b;--offt:#ffd5d5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+html[data-theme=day]{--bg:#e8f0f5;--bgmid:#ffffff;--panel:#ffffff;--line:#b4cfdd;--cyan:#0072a3;--amber:#b85f00;--green:#0a8a47;--violet:#6a3fc9;--text:#12313f;--mute:#4a687a;--hi:#06202d;--ac:0,114,163;--pa:214,234,244;--pb:255,255,255;--gc:10,138,71;--hb:212,243,225;--am:184,95,0;--deep:#f3f8fb;--track:#d2e3ec;--tick:#93b5c6;--ink:#ffffff;--hott:#05492a;--offc:#c23b3b;--offt:#7a1d1d;color-scheme:light}
+html[data-theme=eyes]{--bg:#1b160f;--bgmid:#2b2316;--panel:#251e14;--line:#4d3f27;--cyan:#e6bf78;--amber:#f0a45e;--green:#a3cc82;--violet:#cfa6de;--text:#ecdfc3;--mute:#ab9b7d;--hi:#fff4de;--ac:230,191,120;--pa:68,54,32;--pb:37,30,20;--gc:163,204,130;--hb:44,62,32;--am:240,164,94;--deep:#15110b;--track:#33291b;--tick:#5b4b31;--ink:#17200e;--hott:#f1fbe6;--offc:#e08a6a;--offt:#fde0d3;color-scheme:dark}
+html[data-theme=hd]{--bg:#000000;--bgmid:#000000;--panel:#04090e;--line:#1f7e9c;--cyan:#00f0ff;--amber:#ffc800;--green:#00ff7b;--violet:#c88dff;--text:#ffffff;--mute:#c3d6e0;--hi:#ffffff;--ac:0,240,255;--pa:0,45,66;--pb:0,0,0;--gc:0,255,123;--hb:0,70,35;--am:255,200,0;--deep:#000000;--track:#0b2432;--tick:#1f7e9c;--ink:#000000;--hott:#ffffff;--offc:#ff5a5a;--offt:#ffffff;color-scheme:dark}
+html[data-theme=hd] body{font-weight:600;font-size:19px;-webkit-font-smoothing:antialiased}
+html[data-theme=hd] body::before{opacity:0}
+html[data-theme=hd] .arc.on,html[data-theme=hd] .logo svg{filter:drop-shadow(0 0 3px currentColor)}
+[hidden]{display:none!important}
+[stroke="#27e3ff"]{stroke:var(--cyan)}[stroke="#ffb23e"]{stroke:var(--amber)}[stroke="#3dff8a"]{stroke:var(--green)}[stroke="#b388ff"]{stroke:var(--violet)}[stroke="#0e5a7a"]{stroke:var(--tick)}
+[fill="#27e3ff"]{fill:var(--cyan)}[fill="#ffb23e"]{fill:var(--amber)}[fill="#3dff8a"]{fill:var(--green)}[fill="#031019"]{fill:var(--deep)}
+[color="#27e3ff"]{color:var(--cyan)}[color="#ffb23e"]{color:var(--amber)}[color="#3dff8a"]{color:var(--green)}[color="#b388ff"]{color:var(--violet)}
+html{height:100%}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;min-height:100%;background:radial-gradient(ellipse at 50% 30%,var(--bgmid) 0,var(--bg) 62%);color:var(--text);font:500 18px/1.5 Rajdhani,"Segoe UI",Arial,sans-serif;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(rgba(var(--ac),.04) 1px,transparent 1px) 0 0/100% 4px,linear-gradient(90deg,rgba(var(--ac),.035) 1px,transparent 1px) 0 0/48px 100%}
+h1,h2{font-family:Orbitron,"Arial Black",sans-serif;margin:0}
+.ltr{direction:ltr;unicode-bidi:isolate}
+
+/* toolbar */
+.toolbar{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-bottom:18px}
+.themes{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:4px;border:1px solid var(--line);background:rgba(var(--pb),.75)}
+.themes button{display:inline-flex;align-items:center;gap:8px;font:600 15px Rajdhani,sans-serif;color:var(--mute);background:none;border:0;padding:5px 14px;cursor:pointer;transition:.2s}
+.themes button:hover{color:var(--hi)}
+.themes button[aria-pressed=true]{background:var(--cyan);color:var(--ink)}
+.themes i{width:11px;height:11px;border-radius:50%;border:1px solid currentColor}
+
+header{position:relative;text-align:center;padding:34px 5vw 8px}
+header h1{font-size:clamp(24px,4.4vw,46px);letter-spacing:.08em;color:var(--hi);text-shadow:0 0 26px rgba(var(--ac),.6)}
+header p{margin:8px auto 0;color:var(--mute);max-width:38em}
+.live{display:inline-flex;align-items:center;gap:10px;margin-bottom:14px;padding:5px 16px;border:1px solid var(--line);color:var(--cyan);font-size:16px;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%)}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.banner{position:relative;margin:18px auto 0;width:min(900px,90vw);padding:12px 20px;text-align:center;border:1px solid var(--line);background:rgba(var(--pb),.85);font-size:19px;transition:.4s}
+.banner.hot{border-color:var(--green);color:var(--hott);box-shadow:0 0 34px rgba(var(--gc),.35);background:rgba(var(--hb),.5)}
+.banner.off{border-color:var(--offc);color:var(--offt)}
+.tv-strip{max-width:1180px;margin:16px auto 0;min-height:78px}
+
+.logo{display:inline-flex;align-items:center;gap:14px;margin-bottom:22px;text-align:left;direction:ltr}
+.logo svg{width:58px;height:58px;filter:drop-shadow(0 0 10px rgba(var(--ac),.7));animation:lg 4s ease-in-out infinite}
+@keyframes lg{50%{filter:drop-shadow(0 0 20px rgba(var(--ac),1))}}
+.logo b{display:block;font:700 13px Orbitron,sans-serif;color:var(--amber);letter-spacing:.35em;line-height:1}
+.logo span{display:block;font:900 clamp(22px,3.4vw,32px) Orbitron,sans-serif;color:var(--hi);letter-spacing:.08em;line-height:1.15;text-shadow:0 0 18px rgba(var(--ac),.55)}
+
+.wrap{position:relative;display:grid;grid-template-columns:minmax(300px,1.1fr) minmax(300px,.9fr);gap:30px;align-items:center;max-width:1180px;margin:0 auto;padding:26px 5vw 30px}
+.dial{position:relative;width:min(600px,100%);aspect-ratio:1;margin:auto;direction:ltr}
+.dial svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.sweep{position:absolute;inset:7%;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 290deg,rgba(var(--ac),.05) 320deg,rgba(var(--ac),.32) 360deg);-webkit-mask:radial-gradient(circle,transparent 0 22%,#000 23%);mask:radial-gradient(circle,transparent 0 22%,#000 23%);animation:spin 7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin1{transform-origin:300px 300px;animation:spin 40s linear infinite}
+.spin2{transform-origin:300px 300px;animation:spin 22s linear infinite reverse}
+.arc{fill:none;stroke-width:17;transition:opacity .6s,filter .6s}
+.arc.off{opacity:.28}
+.arc.on{filter:drop-shadow(0 0 7px currentColor)}
+.track{fill:none;stroke:var(--track);stroke-width:17}
+.hl{font:600 14px Orbitron,sans-serif;fill:var(--mute);text-anchor:middle;dominant-baseline:middle}
+.center{position:absolute;inset:34%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.clock{font:900 clamp(20px,4.2vw,34px) Orbitron,sans-serif;color:var(--hi);text-shadow:0 0 18px rgba(var(--ac),.7);letter-spacing:.04em;white-space:nowrap}
+.clock small{font-size:.38em;margin-left:4px;letter-spacing:.06em}
+.date{color:var(--cyan);font-size:clamp(13px,2.2vw,17px);margin-top:2px}
+.tzn{color:var(--mute);font-size:clamp(11px,1.8vw,14px)}
+
+.cards{display:grid;gap:14px}
+.card{position:relative;padding:16px 18px 16px 22px;background:linear-gradient(160deg,rgba(var(--pa),.5),var(--panel));border:1px solid var(--line);transition:.4s;clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,0 100%)}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c);opacity:.4;transition:.4s}
+.card.on{border-color:var(--c);box-shadow:0 0 28px -6px var(--c)}
+.card.on::before{opacity:1;box-shadow:0 0 14px var(--c)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.top h2{font-size:17px;color:var(--hi);letter-spacing:.06em}
+.st{font:700 12px Orbitron,sans-serif;letter-spacing:.1em;padding:3px 12px;border:1px solid var(--mute);color:var(--mute)}
+.card.on .st{color:var(--ink);background:var(--green);border-color:var(--green)}
+.card.hol .st{color:var(--amber);border-color:var(--amber)}
+.meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--mute);font-size:16px;margin:6px 0 10px}
+.meta b{color:var(--text);font-weight:600}
+.bar{height:6px;background:var(--track);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--c);transition:width .8s}
+.cd{margin-top:8px;font-size:16px;color:var(--c)}
+.hn{margin-top:4px;font-size:15px;color:var(--amber)}
+.hn:empty{display:none}
+.ex{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px}
+.vol{display:inline-flex;align-items:center;gap:8px;font-size:15px;color:var(--mute)}
+.vol .vb{display:inline-flex;gap:3px;align-items:flex-end}
+.vol u{display:block;width:6px;background:var(--track);text-decoration:none}
+.vol u:nth-child(1){height:6px}.vol u:nth-child(2){height:10px}.vol u:nth-child(3){height:14px}
+.vol u.f{background:var(--vc)}
+.vol em{font-style:normal;color:var(--vc)}
+.prs{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-block;padding:1px 10px;border:1px solid var(--line);background:rgba(var(--pb),.6);font-size:15px;color:var(--hi);font-weight:600;direction:ltr}
+.prs .chip{font-size:13px;padding:0 8px}
+.chip.g{border-color:var(--green);color:var(--green)}
+
+/* insight panels */
+.ins{max-width:1180px;margin:0 auto;padding:0 5vw 30px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.pn{position:relative;padding:18px 18px 16px;background:linear-gradient(160deg,rgba(var(--pa),.5),var(--panel));border:1px solid var(--line);clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%)}
+.pn h2{font-size:15px;color:var(--cyan);letter-spacing:.06em;margin-bottom:14px}
+.vmeter{display:flex;align-items:flex-end;gap:16px;--vc:var(--mute)}
+.vbars{display:flex;gap:5px;align-items:flex-end}
+.vbars u{display:block;width:16px;background:var(--track);text-decoration:none}
+.vbars u:nth-child(1){height:14px}.vbars u:nth-child(2){height:24px}.vbars u:nth-child(3){height:34px}
+.vbars u.f{background:var(--vc);box-shadow:0 0 10px var(--vc)}
+.vlevel{font:900 22px Orbitron,sans-serif;color:var(--vc)}
+.vsub{color:var(--mute);font-size:15px;margin-top:10px}
+.vsub:empty{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.ov{display:grid;gap:10px}
+.ovr{display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding-bottom:8px;border-bottom:1px dashed var(--line)}
+.ovr:last-child{border:0;padding:0}
+.ovr b{color:var(--hi);font-weight:600}
+.ovr span{color:var(--mute);font-size:16px;text-align:end}
+.ovr.live span{color:var(--green)}
+
+footer{text-align:center;color:var(--mute);font-size:15px;padding:0 5vw 36px;max-width:1000px;margin:0 auto}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+.wc{max-width:1180px;margin:0 auto;padding:0 5vw 46px}
+.wc h2{font-size:clamp(18px,2.6vw,26px);color:var(--cyan);letter-spacing:.06em;margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.wcg{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.wk{position:relative;text-align:center;padding:18px 12px 16px;background:linear-gradient(160deg,rgba(var(--pa),.5),var(--panel));border:1px solid var(--line);clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%);transition:.4s}
+.wk.me{border-color:var(--amber);box-shadow:0 0 24px -8px var(--amber)}
+.wk svg{width:104px;height:104px;display:block;margin:0 auto 8px}
+.wk h3{font:700 15px Orbitron,sans-serif;color:var(--hi);letter-spacing:.06em;margin:0}
+.wk .dg{font:900 20px Orbitron,sans-serif;color:var(--cyan);margin:4px 0 2px;text-shadow:0 0 14px rgba(var(--ac),.5);direction:ltr;white-space:nowrap}
+.wk .dg small{font-size:.55em;margin-left:3px}
+.wk .dd{color:var(--mute);font-size:15px}
+.wk .nt{display:inline-block;margin-top:6px;font-size:13px;padding:1px 12px;border:1px solid var(--line);color:var(--mute)}
+.wk .nt.day{color:var(--amber);border-color:rgba(var(--am),.5)}
+.wk .me-tag{position:absolute;top:8px;right:22px;font-size:12px;color:var(--amber)}
+
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);max-width:min(90vw,520px);padding:10px 20px;background:var(--panel);border:1px solid var(--cyan);color:var(--hi);opacity:0;pointer-events:none;transition:.3s;z-index:9;text-align:center;box-shadow:0 0 24px -6px rgba(var(--ac),.8)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* Urdu / RTL */
+html[lang=ur] body{font-family:"Noto Naskh Arabic",Rajdhani,"Segoe UI",Arial,sans-serif;font-size:19px}
+html[lang=ur] *{letter-spacing:0!important}
+html[lang=ur] h1,html[lang=ur] h2,html[lang=ur] h3,html[lang=ur] .st,html[lang=ur] .vlevel{font-family:"Noto Naskh Arabic",sans-serif}
+html[lang=ur] .card{padding:16px 22px 16px 18px}
+html[lang=ur] .card::before{left:auto;right:0}
+html[lang=ur] .wk .me-tag{right:auto;left:22px}
+
+@media(max-width:860px){.wrap{grid-template-columns:1fr}.wcg{grid-template-columns:1fr 1fr}.ins{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+<div class="toolbar">
+  <div class="themes" id="themes" role="group" aria-label="Theme"></div>
+  <div class="themes" id="langs" role="group" aria-label="Language">
+    <button type="button" data-l="en" aria-pressed="true">EN</button>
+    <button type="button" data-l="ur" aria-pressed="false" lang="ur">اردو</button>
+  </div>
+  <div class="themes" id="fmts" role="group" aria-label="Clock format">
+    <button type="button" data-f="24" aria-pressed="true">24h</button>
+    <button type="button" data-f="12" aria-pressed="false">12h</button>
+  </div>
+  <div class="themes" id="acts" role="group" aria-label="Actions">
+    <button type="button" id="bAl" aria-pressed="false"><span aria-hidden="true">🔔</span><span data-i="alerts">Alerts</span></button>
+    <button type="button" id="bSh"><span aria-hidden="true">↗</span><span data-i="share">Share</span></button>
+    <button type="button" id="bIn" hidden><span aria-hidden="true">⬇</span><span data-i="install">Install</span></button>
+  </div>
+</div>
+<div class="logo" role="img" aria-label="The Smart Trader">
+  <svg viewBox="0 0 56 56" aria-hidden="true"><polygon points="28,2 50.500,15 50.500,41 28,54 5.500,41 5.500,15" fill="#031019" stroke="#27e3ff" stroke-width="2.500"/><polygon points="28,8 45,18 45,38 28,48 11,38 11,18" fill="none" stroke="#27e3ff" stroke-opacity=".3"/><g stroke-width="2"><line x1="19" y1="28" x2="19" y2="43" stroke="#27e3ff"/><rect x="16" y="31" width="6" height="9" fill="#27e3ff"/><line x1="28" y1="20" x2="28" y2="39" stroke="#ffb23e"/><rect x="25" y="24" width="6" height="11" fill="#ffb23e"/><line x1="37" y1="12" x2="37" y2="34" stroke="#3dff8a"/><rect x="34" y="16" width="6" height="14" fill="#3dff8a"/></g></svg>
+  <div><b>The</b><span>Smart Trader</span></div>
+</div><br>
+  <div class="live"><i></i><span data-i="live">Live – updates every second</span></div>
+  <h1 data-i="h1">Market Session Radar</h1>
+  <p data-i="sub">See which forex sessions are open right now, in your own local time.</p>
+  <div class="banner" id="bn" role="status">…</div>
+  <div class="tv-strip" id="tvTape"></div>
+</header>
+
+<main class="wrap">
+  <div class="dial" aria-label="24 hour session dial">
+    <div class="sweep" aria-hidden="true"></div>
+    <svg viewBox="0 0 600 600" id="svg" aria-hidden="true">
+      <g class="spin1"><circle cx="300" cy="300" r="268" fill="none" stroke="#27e3ff" stroke-opacity=".35" stroke-dasharray="3 9"/></g>
+      <g class="spin2"><circle cx="300" cy="300" r="104" fill="none" stroke="#ffb23e" stroke-opacity=".6" stroke-width="2" stroke-dasharray="60 20 10 20"/></g>
+      <circle cx="300" cy="300" r="118" fill="none" stroke="#27e3ff" stroke-opacity=".5"/>
+      <g id="ticks"></g><g id="rings"></g>
+      <g id="hand" style="transform-origin:300px 300px"><line x1="300" y1="300" x2="300" y2="40" stroke="#ffb23e" stroke-width="2.5"/><circle cx="300" cy="40" r="7" fill="#ffb23e"/><circle cx="300" cy="40" r="14" fill="none" stroke="#ffb23e" opacity=".5"/></g>
+    </svg>
+    <div class="center"><div class="clock ltr"><span id="ckt">--:--:--</span><small id="cka"></small></div><div class="date" id="dt"></div><div class="tzn" id="tz"></div></div>
+  </div>
+  <div class="cards" id="cards"></div>
+</main>
+
+<section class="ins" aria-label="Market insights">
+  <div class="pn">
+    <h2 data-i="volT">Market Volatility Now</h2>
+    <div class="vmeter" id="vm"><div class="vbars" id="vbars"><u></u><u></u><u></u></div><div class="vlevel" id="vlv">–</div></div>
+    <div class="vsub" id="vsub"></div>
+  </div>
+  <div class="pn">
+    <h2 data-i="prsT">Pairs to Watch Now</h2>
+    <div class="chips" id="prs"></div>
+    <div class="vsub" id="prsn"></div>
+  </div>
+  <div class="pn">
+    <h2 data-i="ovT">Next Session Overlaps</h2>
+    <div class="ov" id="ov"></div>
+  </div>
+</section>
+
+<section class="wc" aria-label="World clocks"><h2 data-i="wc">World Clocks</h2><div class="wcg" id="wcg"></div></section>
+
+<footer data-i="foot">© 2026 The Smart Trader.</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+var root=document.documentElement;
+function $(id){return document.getElementById(id)}
+function f2(x){return(x<10?"0":"")+x}
+function sget(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function sset(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+
+/* ---------- translations ---------- */
+var I={
+en:{
+live:"Live – updates every second",h1:"Market Session Radar",
+sub:"See which forex sessions are open right now, in your own local time.",
+open:"OPEN",closed:"CLOSED",weekend:"WEEKEND",holiday:"HOLIDAY",bankHol:"Bank holiday",
+opens:"Opens",closes:"Closes",opensIn:"Opens in",closesIn:"Closes in",
+bnLN:"London × New York overlap is live – the most active hours for gold",
+bnTL:"Tokyo × London overlap is live – volume is picking up",
+bnST:"Sydney × Tokyo overlap is live – the Asian session is warming up",
+bnOpen:"open now",bnWeekend:"Weekend – the forex market is closed",bnQuiet:"Quiet hours – all major sessions are closed",
+wc:"World Clocks",me:"Your time zone",day:"Daytime",night:"Night",
+volT:"Market Volatility Now",volWord:"Volatility",vNone:"Closed",vLow:"Low",vMed:"Medium",vHigh:"High",peak:"Peak",
+vSub:"based on open sessions and overlaps",vSubNone:"No major session is open",
+prsT:"Pairs to Watch Now",prsNone:"All major sessions are closed – nothing in focus right now.",prsHot:"Green = best pairs during the live overlap",
+ovT:"Next Session Overlaps",ovLive:"Live – ends in",ovIn:"Starts in",
+alerts:"Alerts",share:"Share",install:"Install",
+th_day:"Day",th_night:"Night",th_eyes:"Protect Eyes",th_hd:"Full HD",
+alertOn:"Alerts on – you'll hear a beep when sessions open or close (keep this tab open)",alertOff:"Alerts off",
+alertOpen:"{n} session is now open",alertClose:"{n} session has closed",alertOv:"{n} overlap has started",
+copied:"Link copied",copyLink:"Copy this link:",iosHint:"On iPhone/iPad: tap Share, then “Add to Home Screen”",
+shareText:"Live forex session radar – see which markets are open right now.",
+foot:"© 2026 The Smart Trader. Sessions use standard forex hours (8:00–17:00 London and New York, 9:00–18:00 Tokyo, 7:00–16:00 Sydney). Daylight saving is automatic and bank holidays follow the built-in calendar. For information only – not financial advice."
+},
+ur:{
+live:"لائیو – ہر سیکنڈ اپڈیٹ ہوتا ہے",h1:"مارکیٹ سیشن ریڈار",
+sub:"دیکھیں کہ اس وقت کون سے فاریکس سیشن کھلے ہیں، آپ کے اپنے مقامی وقت میں۔",
+open:"کھلا",closed:"بند",weekend:"ویک اینڈ",holiday:"چھٹی",bankHol:"بینک ہالیڈے",
+opens:"کھلتا ہے",closes:"بند ہوتا ہے",opensIn:"کھلنے میں",closesIn:"بند ہونے میں",
+bnLN:"لندن × نیویارک اوورلیپ لائیو ہے – گولڈ کے لیے سب سے زیادہ ایکٹو اوقات",
+bnTL:"ٹوکیو × لندن اوورلیپ لائیو ہے – والیوم بڑھ رہا ہے",
+bnST:"سڈنی × ٹوکیو اوورلیپ لائیو ہے – ایشین سیشن گرم ہو رہا ہے",
+bnOpen:"اس وقت کھلے ہیں",bnWeekend:"ویک اینڈ – فاریکس مارکیٹ بند ہے",bnQuiet:"خاموش اوقات – تمام بڑے سیشن بند ہیں",
+wc:"دنیا کی گھڑیاں",me:"آپ کا ٹائم زون",day:"دن",night:"رات",
+volT:"مارکیٹ کا اتار چڑھاؤ (ابھی)",volWord:"اتار چڑھاؤ",vNone:"بند",vLow:"کم",vMed:"درمیانہ",vHigh:"زیادہ",peak:"عروج",
+vSub:"کھلے سیشنز اور اوورلیپس کی بنیاد پر",vSubNone:"کوئی بڑا سیشن کھلا نہیں ہے",
+prsT:"اس وقت دیکھنے والے پیئرز",prsNone:"تمام بڑے سیشن بند ہیں – ابھی کوئی پیئر فوکس میں نہیں۔",prsHot:"ہرا رنگ = لائیو اوورلیپ کے بہترین پیئرز",
+ovT:"اگلے سیشن اوورلیپ",ovLive:"لائیو – ختم ہونے میں",ovIn:"شروع ہونے میں",
+alerts:"الرٹس",share:"شیئر",install:"انسٹال",
+th_day:"دن",th_night:"رات",th_eyes:"آنکھوں کی حفاظت",th_hd:"فل ایچ ڈی",
+alertOn:"الرٹس آن – سیشن کھلنے یا بند ہونے پر آواز آئے گی (یہ ٹیب کھلا رکھیں)",alertOff:"الرٹس آف",
+alertOpen:"{n} سیشن اب کھل گیا ہے",alertClose:"{n} سیشن بند ہو گیا ہے",alertOv:"{n} اوورلیپ شروع ہو گیا ہے",
+copied:"لنک کاپی ہو گیا",copyLink:"یہ لنک کاپی کریں:",iosHint:"آئی فون/آئی پیڈ پر: Share دبائیں، پھر “Add to Home Screen”",
+shareText:"لائیو فاریکس سیشن ریڈار – دیکھیں کون سی مارکیٹس ابھی کھلی ہیں۔",
+foot:"© 2026 دی اسمارٹ ٹریڈر۔ سیشنز معیاری فاریکس اوقات استعمال کرتے ہیں (لندن اور نیویارک 8:00–17:00، ٹوکیو 9:00–18:00، سڈنی 7:00–16:00)۔ ڈے لائٹ سیونگ خودکار ہے اور بینک ہالیڈیز بلٹ اِن کیلنڈر کے مطابق ہیں۔ صرف معلومات کے لیے – مالی مشورہ نہیں۔"
+}};
+var NM={
+en:{"Sydney":"Sydney","Tokyo":"Tokyo","London":"London","New York":"New York","Karachi":"Karachi"},
+ur:{"Sydney":"سڈنی","Tokyo":"ٹوکیو","London":"لندن","New York":"نیویارک","Karachi":"کراچی"}};
+
+var lang=sget("tst-lang")==="ur"?"ur":"en",h12=sget("tst-h12")==="1",alertsOn=sget("tst-alerts")==="1";
+function t(k){var v=I[lang][k];return v!==undefined?v:(I.en[k]||k)}
+function tn(k){return NM[lang][k]||k}
+function LOC(){return lang==="ur"?"ur-PK-u-nu-latn":undefined}
+
+/* ---------- data ---------- */
+var S=[
+{k:"Sydney",tz:"Australia/Sydney",o:7,c:16,col:"#b388ff",v:1,p:["AUD/USD","NZD/USD","AUD/JPY"]},
+{k:"Tokyo",tz:"Asia/Tokyo",o:9,c:18,col:"#ffb23e",v:2,p:["USD/JPY","EUR/JPY","GBP/JPY"]},
+{k:"London",tz:"Europe/London",o:8,c:17,col:"#27e3ff",v:3,p:["EUR/USD","GBP/USD","EUR/GBP","XAU/USD"]},
+{k:"New York",tz:"America/New_York",o:8,c:17,col:"#3dff8a",v:3,p:["EUR/USD","USD/CAD","USD/JPY","XAU/USD"]}];
+/* overlaps: a,b = indexes in S */
+var PV=[
+{a:2,b:3,k:"bnLN",pairs:["EUR/USD","GBP/USD","USD/CHF","XAU/USD"]},
+{a:1,b:2,k:"bnTL",pairs:["EUR/JPY","GBP/JPY","EUR/GBP"]},
+{a:0,b:1,k:"bnST",pairs:["AUD/JPY","NZD/JPY","AUD/USD"]}];
+var VCOL=["var(--mute)","var(--green)","var(--amber)","var(--offc)"],VKEY=["vNone","vLow","vMed","vHigh"];
+
+/* Bank holidays – covers 2026 plus 1 Jan 2027. Add next year's dates here (format "YYYY-MM-DD"). */
+function mk(a){var o={};a.forEach(function(x){o[x[0]]=x[1]});return o}
+var HOL={
+"Sydney":mk([["2026-01-01","New Year's Day"],["2026-01-26","Australia Day"],["2026-04-03","Good Friday"],["2026-04-06","Easter Monday"],["2026-06-08","King's Birthday"],["2026-08-03","Bank Holiday"],["2026-10-05","Labour Day"],["2026-12-25","Christmas Day"],["2026-12-28","Boxing Day (observed)"],["2027-01-01","New Year's Day"]]),
+"Tokyo":mk([["2026-01-01","New Year's Day"],["2026-01-02","Year-start bank holiday"],["2026-01-12","Coming of Age Day"],["2026-02-11","National Foundation Day"],["2026-02-23","Emperor's Birthday"],["2026-03-20","Vernal Equinox Day"],["2026-04-29","Showa Day"],["2026-05-04","Greenery Day"],["2026-05-05","Children's Day"],["2026-05-06","Constitution Day (observed)"],["2026-07-20","Marine Day"],["2026-08-11","Mountain Day"],["2026-09-21","Respect for the Aged Day"],["2026-09-22","Citizens' Holiday"],["2026-09-23","Autumnal Equinox Day"],["2026-10-12","Sports Day"],["2026-11-03","Culture Day"],["2026-11-23","Labour Thanksgiving Day"],["2026-12-31","Year-end bank holiday"],["2027-01-01","New Year's Day"]]),
+"London":mk([["2026-01-01","New Year's Day"],["2026-04-03","Good Friday"],["2026-04-06","Easter Monday"],["2026-05-04","Early May Bank Holiday"],["2026-05-25","Spring Bank Holiday"],["2026-08-31","Summer Bank Holiday"],["2026-12-25","Christmas Day"],["2026-12-28","Boxing Day (observed)"],["2027-01-01","New Year's Day"]]),
+"New York":mk([["2026-01-01","New Year's Day"],["2026-01-19","Martin Luther King Jr. Day"],["2026-02-16","Presidents' Day"],["2026-04-03","Good Friday"],["2026-05-25","Memorial Day"],["2026-06-19","Juneteenth"],["2026-07-03","Independence Day (observed)"],["2026-09-07","Labor Day"],["2026-11-26","Thanksgiving"],["2026-12-25","Christmas Day"],["2027-01-01","New Year's Day"]])};
+
+/* ---------- time helpers (cached Intl formatters) ---------- */
+var WD={Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6},FM={};
+function lp(tz,ms){
+  var f=FM[tz]||(FM[tz]=new Intl.DateTimeFormat("en-US",{timeZone:tz,hourCycle:"h23",weekday:"short",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit"}));
+  var o={},ps=f.formatToParts(new Date(ms));
+  for(var i=0;i<ps.length;i++)o[ps[i].type]=ps[i].value;
+  return{y:+o.year,mo:+o.month,d:+o.day,h:(+o.hour)%24,mi:+o.minute,s:+o.second,dow:WD[o.weekday],key:o.year+"-"+o.month+"-"+o.day};
+}
+function offH(p,ms){return(Date.UTC(p.y,p.mo-1,p.d,p.h,p.mi,p.s)-Math.floor(ms/1000)*1000)/36e5}
+function isOpenAt(i,ms){
+  var s=S[i],p=lp(s.tz,ms),hh=p.h+p.mi/60;
+  return p.dow>0&&p.dow<6&&!HOL[s.k][p.key]&&hh>=s.o&&hh<s.c;
+}
+function fmtT(h,m,s){
+  if(h12)return{t:((h%12)||12)+":"+f2(m)+(s===null?"":":"+f2(s)),a:h<12?"AM":"PM"};
+  return{t:f2(h)+":"+f2(m)+(s===null?"":":"+f2(s)),a:""};
+}
+function hm(x){x=((x%24)+24)%24;var h=Math.floor(x),m=Math.round((x-h)*60);if(m===60){h=(h+1)%24;m=0}var r=fmtT(h,m,null);return r.a?r.t+" "+r.a:r.t}
+function dur(x){
+  var m=Math.max(0,Math.round(x*60));
+  if(m>=2880){var d=Math.floor(m/1440),hh=Math.floor((m%1440)/60);return lang==="ur"?d+" دن "+hh+" گھنٹے":d+"d "+hh+"h"}
+  var h=Math.floor(m/60);
+  return lang==="ur"?h+" گھنٹے "+f2(m%60)+" منٹ":h+"h "+f2(m%60)+"m";
+}
+function waitOpen(s,p,hh,wk,hol){
+  if(wk&&!hol&&hh<s.o)return s.o-hh;
+  for(var k=1;k<=20;k++){
+    var dt=new Date(Date.UTC(p.y,p.mo-1,p.d+k)),dw=dt.getUTCDay(),key=dt.getUTCFullYear()+"-"+f2(dt.getUTCMonth()+1)+"-"+f2(dt.getUTCDate());
+    if(dw>0&&dw<6&&!HOL[s.k][key])return(24-hh)+24*(k-1)+s.o;
+  }
+  return 0;
+}
+
+/* ---------- overlap search ---------- */
+function ovAt(pr,ms){return isOpenAt(pr.a,ms)&&isOpenAt(pr.b,ms)}
+function calcOv(pr,now){
+  var m=60000,t0=Math.floor(now/m)*m,lim=t0+12*864e5,live=ovAt(pr,t0),i,j;
+  if(live){
+    for(i=t0;i<lim;i+=10*m){if(!ovAt(pr,i)){for(j=i-10*m;j<=i;j+=m){if(!ovAt(pr,j))return{live:true,at:j}}return{live:true,at:i}}}
+  }else{
+    for(i=t0;i<lim;i+=10*m){if(ovAt(pr,i)){for(j=Math.max(t0,i-10*m);j<=i;j+=m){if(ovAt(pr,j))return{live:false,at:j}}return{live:false,at:i}}}
+  }
+  return{live:live,at:lim};
+}
+var ovc=null,ovExp=0;
+function refreshOv(ms){
+  var stale=!ovc||ms>=ovExp;
+  if(!stale)for(var i=0;i<ovc.length;i++)if(ovc[i].at<=ms){stale=true;break}
+  if(stale){ovc=PV.map(function(pr){return calcOv(pr,ms)});ovExp=ms+60000}
+}
+
+/* ---------- toast, sound, notifications ---------- */
+var tt,AC=null;
+function toast(m){var e=$("toast");e.textContent=m;e.classList.add("show");clearTimeout(tt);tt=setTimeout(function(){e.classList.remove("show")},4200)}
+function getAC(){
+  if(!AC){var C=window.AudioContext||window.webkitAudioContext;if(C){try{AC=new C()}catch(e){AC=null}}}
+  if(AC&&AC.state==="suspended"){try{AC.resume()}catch(e){}}
+  return AC;
+}
+function beep(up){
+  var a=getAC();if(!a)return;
+  try{
+    var o=a.createOscillator(),g=a.createGain(),n=a.currentTime;
+    o.type="sine";o.frequency.setValueAtTime(up?660:880,n);o.frequency.setValueAtTime(up?880:660,n+.16);
+    g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(.2,n+.02);g.gain.exponentialRampToValueAtTime(.0001,n+.42);
+    o.connect(g);g.connect(a.destination);o.start(n);o.stop(n+.45);
+  }catch(e){}
+}
+function alertMsg(msg,up){
+  toast(msg);beep(up);
+  try{if("Notification" in window&&Notification.permission==="granted")new Notification("The Smart Trader",{body:msg,icon:"icon-192.png"})}catch(e){}
+  try{if(navigator.vibrate)navigator.vibrate(up?[120]:[60,60,60])}catch(e){}
+}
+document.addEventListener("pointerdown",function(){if(alertsOn)getAC()},{once:true});
+
+/* ---------- theme ---------- */
+var T=[["day","#ffc83d"],["night","#27e3ff"],["eyes","#e6bf78"],["hd","#00ff7b"]],tbox=$("themes"),tbt=[];
+var META={day:["light","#e8f0f5"],night:["dark","#02070f"],eyes:["dark","#1b160f"],hd:["dark","#000000"]};
+function setTheme(x,save){
+  root.setAttribute("data-theme",x);
+  var m=document.querySelector("meta[name=color-scheme]");if(m)m.setAttribute("content",META[x][0]);
+  var c=document.querySelector("meta[name=theme-color]");if(c)c.setAttribute("content",META[x][1]);
+  tbt.forEach(function(b){b.setAttribute("aria-pressed",b.dataset.t===x?"true":"false")});
+  if(save)sset("tst-theme",x);
+  tvSoon();
+}
+T.forEach(function(x){
+  var b=document.createElement("button");b.dataset.t=x[0];b.type="button";
+  var i=document.createElement("i");i.style.background=x[1];b.appendChild(i);
+  var sp=document.createElement("span");sp.setAttribute("data-i","th_"+x[0]);b.appendChild(sp);
+  b.onclick=function(){setTheme(x[0],true)};tbox.appendChild(b);tbt.push(b);
+});
+
+/* ---------- TradingView ticker tape ---------- */
+var tvTimer;
+function tvTheme(){return root.getAttribute("data-theme")==="day"?"light":"dark"}
+function tvEmbed(id,file,cfg){
+  var box=$(id);if(!box)return;box.innerHTML="";
+  var c=document.createElement("div");c.className="tradingview-widget-container";
+  var w=document.createElement("div");w.className="tradingview-widget-container__widget";c.appendChild(w);
+  var s=document.createElement("script");s.async=true;s.src="https://s3.tradingview.com/external-embedding/"+file;s.text=JSON.stringify(cfg);
+  c.appendChild(s);box.appendChild(c);
+}
+function tvTape(){tvEmbed("tvTape","embed-widget-ticker-tape.js",{symbols:[{proName:"OANDA:XAUUSD",title:"Gold"},{proName:"FX_IDC:EURUSD",title:"EUR/USD"},{proName:"FX_IDC:GBPUSD",title:"GBP/USD"},{proName:"FX_IDC:USDJPY",title:"USD/JPY"},{proName:"FX_IDC:AUDUSD",title:"AUD/USD"},{proName:"FX_IDC:USDCAD",title:"USD/CAD"}],showSymbolLogo:true,colorTheme:tvTheme(),isTransparent:true,displayMode:"adaptive",locale:lang==="ur"?"ur":"en"})}
+function tvSoon(){clearTimeout(tvTimer);tvTimer=setTimeout(tvTape,300)}
+
+/* ---------- dial ---------- */
+var NS="http://www.w3.org/2000/svg",R=[238,214,190,166];
+function el(tag,a,p){var e=document.createElementNS(NS,tag);for(var k in a)e.setAttribute(k,a[k]);(p||$("svg")).appendChild(e);return e}
+var ticks=$("ticks"),rings=$("rings");
+for(var h=0;h<24;h++){
+  var a=h/24*2*Math.PI-Math.PI/2,big=h%3===0,r1=big?256:259,r2=264;
+  el("line",{x1:300+r1*Math.cos(a),y1:300+r1*Math.sin(a),x2:300+r2*Math.cos(a),y2:300+r2*Math.sin(a),stroke:big?"#27e3ff":"#0e5a7a","stroke-width":big?2:1},ticks);
+  if(big){var tx=el("text",{x:300+285*Math.cos(a),y:300+285*Math.sin(a),"class":"hl"},ticks);tx.textContent=(h<10?"0":"")+h}
+}
+var arcs=S.map(function(s,i){
+  el("circle",{cx:300,cy:300,r:R[i],"class":"track"},rings);
+  return el("circle",{cx:300,cy:300,r:R[i],"class":"arc off",stroke:s.col,color:s.col,transform:"rotate(-90 300 300)"},rings);
+});
+$("tz").textContent=Intl.DateTimeFormat().resolvedOptions().timeZone||"";
+
+/* ---------- session cards ---------- */
+var CMAP={"#b388ff":"var(--violet)","#ffb23e":"var(--amber)","#27e3ff":"var(--cyan)","#3dff8a":"var(--green)"};
+var cards=$("cards"),cd=S.map(function(s){
+  var d=document.createElement("div");d.className="card";d.style.setProperty("--c",CMAP[s.col]);
+  d.innerHTML='<div class="top"><h2></h2><span class="st">CLOSED</span></div>'
+   +'<div class="meta"><span><span class="lo"></span> <b class="o ltr"></b></span><span><span class="lc"></span> <b class="c ltr"></b></span></div>'
+   +'<div class="bar"><i></i></div><div class="cd"></div><div class="hn"></div>'
+   +'<div class="ex"><span class="vol"><span class="vb"><u></u><u></u><u></u></span><em></em></span><span class="prs">'
+   +s.p.map(function(x){return'<span class="chip">'+x+'</span>'}).join("")+'</span></div>';
+  cards.appendChild(d);return d;
+});
+
+/* ---------- overlap rows ---------- */
+var ovBox=$("ov"),ovRows=PV.map(function(){var r=document.createElement("div");r.className="ovr";r.innerHTML="<b></b><span></span>";ovBox.appendChild(r);return r});
+
+/* ---------- main tick ---------- */
+var prevOpen=null,prevOv=null,lastPrs="";
+function volOf(open){
+  if(!open.some(Boolean))return{lv:0};
+  if(open[2])return{lv:3,peak:open[3]};
+  if(open[3]||open[1])return{lv:2};
+  return{lv:1};
+}
+function tick(){
+  var ms=Date.now(),n=new Date(ms),u=-n.getTimezoneOffset()/60,Hh=n.getHours(),Mm=n.getMinutes(),Ss=n.getSeconds(),lh=Hh+Mm/60+Ss/3600;
+  var ft=fmtT(Hh,Mm,Ss);$("ckt").textContent=ft.t;$("cka").textContent=ft.a;
+  $("dt").textContent=n.toLocaleDateString(LOC(),{weekday:"long",day:"numeric",month:"short"});
+  $("hand").style.transform="rotate("+(lh/24*360)+"deg)";
+  var open=[],on=[];
+  S.forEach(function(s,i){
+    var p=lp(s.tz,ms),so=offH(p,ms),hh=p.h+p.mi/60+p.s/3600,wk=p.dow>0&&p.dow<6,holn=wk?HOL[s.k][p.key]:undefined,hol=!!holn;
+    var isOpen=wk&&!hol&&hh>=s.o&&hh<s.c,len=s.c-s.o,start=((s.o-so+u)%24+24)%24,C=2*Math.PI*R[i],dash=len/24*C;
+    open[i]=isOpen;
+    arcs[i].setAttribute("stroke-dasharray",dash+" "+(C-dash));arcs[i].setAttribute("stroke-dashoffset",-start/24*C);
+    arcs[i].setAttribute("class","arc "+(isOpen?"on":"off"));
+    var txt=isOpen?t("closesIn")+" "+dur(s.c-hh):t("opensIn")+" "+dur(waitOpen(s,p,hh,wk,hol));
+    var c=cd[i];c.className="card"+(isOpen?" on":"")+(hol?" hol":"");
+    c.querySelector("h2").textContent=tn(s.k);
+    c.querySelector(".st").textContent=isOpen?t("open"):hol?t("holiday"):wk?t("closed"):t("weekend");
+    c.querySelector(".lo").textContent=t("opens");c.querySelector(".lc").textContent=t("closes");
+    c.querySelector(".o").textContent=hm(s.o-so+u);c.querySelector(".c").textContent=hm(s.c-so+u);
+    c.querySelector(".bar i").style.width=isOpen?Math.round((hh-s.o)/len*100)+"%":"0%";
+    c.querySelector(".cd").textContent=txt;
+    c.querySelector(".hn").textContent=hol?t("bankHol")+": "+holn:"";
+    var vol=c.querySelector(".vol");vol.style.setProperty("--vc",VCOL[s.v]);
+    [].forEach.call(vol.querySelectorAll("u"),function(x,j){x.className=j<s.v?"f":""});
+    vol.querySelector("em").textContent=t("volWord")+": "+t(VKEY[s.v]);
+    if(isOpen)on.push(s.k);
+  });
+  var ovLive=PV.map(function(pr){return open[pr.a]&&open[pr.b]});
+
+  /* alerts (only on real changes after the first tick) */
+  if(prevOpen&&alertsOn){
+    S.forEach(function(s,i){if(open[i]!==prevOpen[i])alertMsg(t(open[i]?"alertOpen":"alertClose").replace("{n}",tn(s.k)),open[i])});
+    PV.forEach(function(pr,j){if(ovLive[j]&&!prevOv[j])alertMsg(t("alertOv").replace("{n}",tn(S[pr.a].k)+" × "+tn(S[pr.b].k)),true)});
+  }
+  prevOpen=open.slice();prevOv=ovLive.slice();
+
+  /* banner */
+  var b=$("bn"),cls,msg;
+  var wkend=n.getUTCDay()===6||(n.getUTCDay()===0&&n.getUTCHours()<21)||(n.getUTCDay()===5&&n.getUTCHours()>=22);
+  if(ovLive[0]){cls="banner hot";msg=t("bnLN")}
+  else if(ovLive[1]){cls="banner hot";msg=t("bnTL")}
+  else if(ovLive[2]){cls="banner hot";msg=t("bnST")}
+  else if(on.length){cls="banner";msg=on.map(tn).join(" + ")+" "+t("bnOpen")}
+  else{cls="banner off";msg=wkend?t("bnWeekend"):t("bnQuiet")}
+  if(b.className!==cls)b.className=cls;
+  if(b.textContent!==msg)b.textContent=msg;
+
+  /* volatility panel */
+  var V=volOf(open),vc=VCOL[V.lv],vb=$("vbars");
+  $("vm").style.setProperty("--vc",vc);
+  [].forEach.call(vb.children,function(x,j){x.className=j<V.lv?"f":""});
+  $("vlv").textContent=t(VKEY[V.lv])+(V.peak?" · "+t("peak"):"");
+  $("vsub").textContent=on.length?on.map(tn).join(" + ")+" · "+t("vSub"):t("vSubNone");
+
+  /* pairs panel */
+  var list=[],seen={};
+  function add(arr,g){arr.forEach(function(x){if(!seen[x]){seen[x]=1;list.push([x,g])}})}
+  PV.forEach(function(pr,j){if(ovLive[j])add(pr.pairs,true)});
+  S.forEach(function(s,i){if(open[i])add(s.p,false)});
+  var hp=list.map(function(x){return'<span class="chip'+(x[1]?" g":"")+'">'+x[0]+"</span>"}).join("");
+  if(hp!==lastPrs){$("prs").innerHTML=hp;lastPrs=hp}
+  $("prsn").textContent=!list.length?t("prsNone"):(ovLive.some(Boolean)?t("prsHot"):"");
+
+  /* overlap countdown */
+  refreshOv(ms);
+  PV.forEach(function(pr,j){
+    var r=ovRows[j],o=ovc[j];
+    r.className="ovr"+(o.live?" live":"");
+    r.firstChild.textContent=tn(S[pr.a].k)+" × "+tn(S[pr.b].k);
+    r.lastChild.textContent=(o.live?t("ovLive"):t("ovIn"))+" "+dur((o.at-ms)/36e5);
+  });
+}
+
+/* ---------- world clocks ---------- */
+var C=[{k:"New York",tz:"America/New_York"},{k:"London",tz:"Europe/London"},{k:"Tokyo",tz:"Asia/Tokyo"},{k:"Karachi",tz:"Asia/Karachi"}],g=$("wcg");
+var mine=Intl.DateTimeFormat().resolvedOptions().timeZone||"";
+function ln(p,x1,y1,x2,y2,c,w){var l=document.createElementNS(NS,"line");l.setAttribute("x1",x1);l.setAttribute("y1",y1);l.setAttribute("x2",x2);l.setAttribute("y2",y2);l.style.stroke=c;l.setAttribute("stroke-width",w);l.setAttribute("stroke-linecap","round");p.appendChild(l);return l}
+var K=C.map(function(c){
+  var d=document.createElement("div");d.className="wk"+(c.tz===mine?" me":"");
+  d.innerHTML='<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#031019" stroke="#0e5a7a" stroke-width="2"/><g class="tk"></g></svg><h3></h3><div class="dg"><span class="dgt">--:--:--</span><small class="dga"></small></div><div class="dd"></div><span class="nt"></span>';
+  var tag=null;
+  if(c.tz===mine){tag=document.createElement("span");tag.className="me-tag";d.appendChild(tag)}
+  var sv=d.querySelector("svg"),tk=d.querySelector(".tk");
+  for(var i=0;i<12;i++){var a=i*Math.PI/6,r1=i%3===0?36:40;ln(tk,50+r1*Math.sin(a),50-r1*Math.cos(a),50+44*Math.sin(a),50-44*Math.cos(a),i%3===0?"var(--cyan)":"var(--tick)",i%3===0?2:1)}
+  var hh=ln(sv,50,50,50,26,"var(--hi)",3),mm=ln(sv,50,50,50,16,"var(--cyan)",2),ss=ln(sv,50,56,50,10,"var(--amber)",1);
+  var dot=document.createElementNS(NS,"circle");dot.setAttribute("cx",50);dot.setAttribute("cy",50);dot.setAttribute("r",3);dot.setAttribute("fill","#ffb23e");sv.appendChild(dot);
+  g.appendChild(d);return{d:d,h:hh,m:mm,s:ss,c:c,tag:tag};
+});
+function offTxt(p,ms){var m=Math.round(offH(p,ms)*60),s=m<0?"-":"+";m=Math.abs(m);return"UTC"+s+Math.floor(m/60)+(m%60?":"+f2(m%60):"")}
+function tk(){
+  var ms=Date.now();
+  K.forEach(function(k){
+    var p=lp(k.c.tz,ms),h=p.h,m=p.mi,s=p.s,ft=fmtT(h,m,s);
+    k.h.setAttribute("transform","rotate("+((h%12)*30+m*.5)+" 50 50)");
+    k.m.setAttribute("transform","rotate("+(m*6+s*.1)+" 50 50)");
+    k.s.setAttribute("transform","rotate("+(s*6)+" 50 50)");
+    k.d.querySelector("h3").textContent=tn(k.c.k);
+    k.d.querySelector(".dgt").textContent=ft.t;k.d.querySelector(".dga").textContent=ft.a;
+    k.d.querySelector(".dd").textContent=new Date(ms).toLocaleDateString(lang==="ur"?"ur-PK-u-nu-latn":"en-GB",{timeZone:k.c.tz,weekday:"short",day:"numeric",month:"short"})+" \u2013 "+offTxt(p,ms);
+    var day=h>=6&&h<18,nt=k.d.querySelector(".nt");nt.textContent=day?t("day"):t("night");nt.className="nt"+(day?" day":"");
+    if(k.tag)k.tag.textContent=t("me");
+  });
+}
+
+/* ---------- language, clock format, alerts, share, install ---------- */
+function applyLang(){
+  root.lang=lang;root.dir=lang==="ur"?"rtl":"ltr";
+  [].forEach.call(document.querySelectorAll("[data-i]"),function(e){e.textContent=t(e.getAttribute("data-i"))});
+  [].forEach.call($("langs").children,function(b){b.setAttribute("aria-pressed",b.dataset.l===lang?"true":"false")});
+  tick();tk();tvSoon();
+}
+function applyFmt(){
+  [].forEach.call($("fmts").children,function(b){b.setAttribute("aria-pressed",(b.dataset.f==="12")===h12?"true":"false")});
+  tick();tk();
+}
+[].forEach.call($("langs").children,function(b){b.onclick=function(){lang=b.dataset.l;sset("tst-lang",lang);applyLang()}});
+[].forEach.call($("fmts").children,function(b){b.onclick=function(){h12=b.dataset.f==="12";sset("tst-h12",h12?"1":"0");applyFmt()}});
+
+var bAl=$("bAl");
+function syncAl(){bAl.setAttribute("aria-pressed",alertsOn?"true":"false")}
+bAl.onclick=function(){
+  alertsOn=!alertsOn;sset("tst-alerts",alertsOn?"1":"0");syncAl();
+  if(alertsOn){
+    getAC();beep(true);
+    try{if("Notification" in window&&Notification.permission==="default"){var r=Notification.requestPermission();if(r&&r.catch)r.catch(function(){})}}catch(e){}
+    toast(t("alertOn"));
+  }else toast(t("alertOff"));
+};
+
+$("bSh").onclick=function(){
+  var url=location.href;
+  if(navigator.share){navigator.share({title:document.title,text:t("shareText"),url:url}).catch(function(){});return}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(function(){toast(t("copied"))},function(){window.prompt(t("copyLink"),url)})}
+  else window.prompt(t("copyLink"),url);
+};
+
+var dp=null,bIn=$("bIn");
+var isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+var standalone=(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)||navigator.standalone;
+if(isIOS&&!standalone)bIn.hidden=false;
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e;bIn.hidden=false});
+window.addEventListener("appinstalled",function(){dp=null;bIn.hidden=true});
+bIn.onclick=function(){
+  if(dp){dp.prompt();if(dp.userChoice)dp.userChoice.then(function(){dp=null;bIn.hidden=true},function(){})}
+  else toast(t("iosHint"));
+};
+if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){
+  window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
+}
+
+/* ---------- start ---------- */
+var st=sget("tst-theme");if(!T.some(function(x){return x[0]===st}))st="night";
+syncAl();
+setTheme(st,false);
+applyFmt();
+applyLang();
+setInterval(function(){tick();tk()},1000);
+})();
+</script>
+</body>
+</html>
